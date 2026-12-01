@@ -1,0 +1,88 @@
+---
+import { u } from "../../site";
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newer: posts[i - 1] ?? null,
+      older: posts[i + 1] ?? null,
+      related: posts
+        .filter((p) => p.id !== post.id && p.data.tags.some((t) => post.data.tags.includes(t)))
+        .slice(0, 3),
+    },
+  }));
+}
+
+const { post, newer, older, related } = Astro.props;
+const d = post.data;
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
+---
+
+<Base title={d.title} description={d.description}>
+  <article class="wrap narrow">
+    <header class="head">
+      <a class="back" href={u("/blog/")}>← 블로그</a>
+      <div class="row1">
+        <span class="chip accent">{d.category}</span>
+        <time datetime={d.date.toISOString()}>{d.date.toLocaleDateString('ko-KR')}</time>
+      </div>
+      <h1>{d.title}</h1>
+      <ul class="chips">{d.tags.map((t) => <li class="chip">#{t}</li>)}</ul>
+    </header>
+
+    {toc.length > 2 && (
+      <nav class="toc card" aria-label="목차">
+        <strong>목차</strong>
+        <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+      </nav>
+    )}
+
+    <div class="prose"><Content /></div>
+
+    {related.length > 0 && (
+      <aside class="related">
+        <h2>같은 분야 글</h2>
+        <ul>{related.map((r) => <li><a href={u(`/blog/${r.id}/`)}>{r.data.title}</a></li>)}</ul>
+      </aside>
+    )}
+
+    <nav class="pager" aria-label="이전 · 다음 글">
+      {older ? <a class="card" href={u(`/blog/${older.id}/`)}><span>이전 글</span>{older.data.title}</a> : <span />}
+      {newer ? <a class="card next" href={u(`/blog/${newer.id}/`)}><span>다음 글</span>{newer.data.title}</a> : <span />}
+    </nav>
+    <p class="home"><a href={u("/blog/")}>글 목록으로</a> · <a href={u("/")}>홈으로</a></p>
+  </article>
+</Base>
+
+<style>
+  .head { padding: 56px 0 24px; }
+  .back { font-size: 14px; color: var(--ink-3); text-decoration: none; display: inline-block; margin-bottom: 18px; }
+  .back:hover { color: var(--accent); }
+  .row1 { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+  time { font-size: 13px; color: var(--ink-3); }
+  h1 { font-size: clamp(28px, 4.4vw, 38px); margin-bottom: 14px; }
+  .toc { padding: 16px 20px; margin: 8px 0 32px; font-size: 15px; }
+  .toc strong { font-size: 13px; color: var(--ink-3); }
+  .toc ol { margin: 8px 0 0; padding-left: 20px; }
+  .toc a { color: var(--ink-2); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+  .related { margin: 48px 0 0; padding-top: 24px; border-top: 1px solid var(--line); }
+  .related h2 { font-size: 16px; margin-bottom: 8px; }
+  .related a { color: var(--accent); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 32px 0 12px; }
+  .pager a { padding: 16px 18px; text-decoration: none; display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+  .pager a:hover { border-color: var(--accent); }
+  .pager span { font-size: 12px; color: var(--ink-3); font-weight: 500; }
+  .pager .next { text-align: right; }
+  .home { text-align: center; font-size: 14px; color: var(--ink-3); margin: 24px 0 64px; }
+  .home a { color: var(--ink-2); }
+  @media (max-width: 600px) { .pager { grid-template-columns: 1fr; } .pager .next { text-align: left; } }
+</style>

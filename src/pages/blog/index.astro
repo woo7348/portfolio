@@ -1,0 +1,79 @@
+---
+import { u } from "../../site";
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+const categories = ['전체', 'Troubleshooting', 'TIL', 'Projects', 'Study'];
+const count = (c: string) => (c === '전체' ? posts.length : posts.filter((p) => p.data.category === c).length);
+---
+
+<Base title="블로그" description="LLM 에이전트, 검색 엔진, 배포 현장에서 겪은 문제와 해결 과정">
+  <section>
+    <div class="wrap narrow">
+      <p class="eyebrow">Blog</p>
+      <h1 class="title">기술 블로그</h1>
+      <p class="muted intro">현장에서 겪은 문제를 증상 → 의심 → 원인 → 해결 → 재발 방지 순서로 기록합니다.</p>
+
+      <div class="filters" role="tablist" aria-label="카테고리">
+        {categories.map((c, i) => (
+          <button type="button" role="tab" class="filter" data-cat={c} aria-selected={i === 0 ? 'true' : 'false'} disabled={count(c) === 0}>
+            {c} <span>{count(c)}</span>
+          </button>
+        ))}
+      </div>
+
+      <ul class="list">
+        {posts.map((p) => (
+          <li data-cat={p.data.category}>
+            <a href={u(`/blog/${p.id}/`)}>
+              <div class="row1">
+                <span class="chip accent">{p.data.category}</span>
+                <time datetime={p.data.date.toISOString()}>{p.data.date.toLocaleDateString('ko-KR')}</time>
+              </div>
+              <h2>{p.data.title}</h2>
+              <p>{p.data.description}</p>
+              <ul class="chips">{p.data.tags.map((t) => <li class="chip">#{t}</li>)}</ul>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter');
+  const items = document.querySelectorAll<HTMLLIElement>('.list > li');
+  buttons.forEach((b) =>
+    b.addEventListener('click', () => {
+      buttons.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      const cat = b.dataset.cat;
+      items.forEach((li) => (li.hidden = cat !== '전체' && li.dataset.cat !== cat));
+    }),
+  );
+</script>
+
+<style>
+  .title { font-size: clamp(30px, 4vw, 40px); margin: 8px 0 10px; }
+  .intro { margin: 0 0 28px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .filter {
+    font: inherit; font-size: 14px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  }
+  .filter span { color: var(--ink-3); font-size: 12px; margin-left: 2px; }
+  .filter[aria-selected='true'] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .filter[aria-selected='true'] span { color: inherit; opacity: .7; }
+  .filter:disabled { opacity: .45; cursor: default; }
+  .list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+  .list > li { border-bottom: 1px solid var(--line); }
+  .list a { display: block; padding: 22px 4px; text-decoration: none; }
+  .list a:hover h2 { color: var(--accent); }
+  .row1 { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+  time { font-size: 13px; color: var(--ink-3); }
+  h2 { font-size: 21px; margin-bottom: 6px; }
+  .list p { margin: 0 0 10px; color: var(--ink-2); }
+</style>

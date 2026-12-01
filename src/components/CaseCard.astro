@@ -1,0 +1,52 @@
+---
+import { u } from "../site";
+import type { CollectionEntry } from 'astro:content';
+interface Props { item: CollectionEntry<'work'>; compact?: boolean }
+const { item, compact = false } = Astro.props;
+const d = item.data;
+---
+
+<article class="case card">
+  <a class="cover" href={u(`/work/${item.id}/`)} aria-label={`${d.title} 자세히 보기`}></a>
+  <div class="top">
+    <span class="cat">{d.category}</span>
+    <div class="metric">
+      <strong>{d.metric.value}</strong>
+      <span>{d.metric.label}</span>
+    </div>
+  </div>
+  <h3>{d.title}</h3>
+  <p class="summary">{d.summary}</p>
+  {!compact && (
+    <dl class="pdcr">
+      <div><dt>문제</dt><dd>{d.problem}</dd></div>
+      <div><dt>판단</dt><dd>{d.decision}</dd></div>
+      <div><dt>직접 한 일</dt><dd>{d.contribution}</dd></div>
+      <div><dt>결과</dt><dd>{d.result}</dd></div>
+    </dl>
+  )}
+  <div class="foot">
+    <ul class="chips">{d.stack.map((s) => <li class="chip">{s}</li>)}</ul>
+    <span class="more">자세히 보기 →</span>
+  </div>
+</article>
+
+<style>
+  .case { position: relative; padding: 24px; display: flex; flex-direction: column; gap: 12px; transition: border-color .15s, transform .15s; }
+  .case:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .cover { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .cat { font-size: 13px; color: var(--ink-3); font-weight: 600; }
+  .metric { text-align: right; line-height: 1.25; }
+  .metric strong { display: block; font-size: 20px; color: var(--accent); letter-spacing: -0.02em; }
+  .metric span { font-size: 12px; color: var(--ink-3); }
+  h3 { font-size: 21px; }
+  .summary { margin: 0; color: var(--ink-2); }
+  .pdcr { margin: 4px 0 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pdcr div { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
+  .pdcr dt { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+  .pdcr dd { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
+  .more { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+  @media (max-width: 720px) { .pdcr { grid-template-columns: 1fr; } }
+</style>

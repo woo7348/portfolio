@@ -1,0 +1,113 @@
+---
+import '../styles/global.css';
+import { SITE, u } from '../site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = SITE.description } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
+const path = Astro.url.pathname;
+const isActive = (prefix: string) => (path.startsWith(u(prefix)) ? 'page' : undefined);
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={u("/favicon.svg")} />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <script is:inline>
+      (() => {
+        let t = null;
+        try { t = localStorage.getItem('theme'); } catch (e) {}
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href={u("/")}>{SITE.name}<span>.</span></a>
+        <nav class="nav" aria-label="주 메뉴">
+          <a href={u("/#work")} class="hide-sm">사례</a>
+          <a href={u("/work/")} aria-current={isActive('/work')}>프로젝트</a>
+          <a href={u("/blog/")} aria-current={isActive('/blog')}>블로그</a>
+          <a href={u("/#about")}>소개</a>
+          <a href={u("/#contact")} class="hide-sm">연락</a>
+          <button class="theme-btn" id="theme-btn" type="button" aria-label="밝기 모드 바꾸기">◐</button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <span>© {new Date().getFullYear()} {SITE.name} · {SITE.role}</span>
+        <span>
+          {SITE.email && <a href={`mailto:${SITE.email}`}>{SITE.email}</a>}
+          {SITE.email && SITE.github && ' · '}
+          {SITE.github && <a href={SITE.github}>GitHub</a>}
+        </span>
+      </div>
+    </footer>
+
+    <script>
+      const btn = document.getElementById('theme-btn');
+      btn?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        try { localStorage.setItem('theme', next); } catch (e) {}
+        window.dispatchEvent(new CustomEvent('themechange'));
+      });
+    </script>
+
+    <script>
+      // ```mermaid 코드 블록을 그림으로 바꾼다 (블록이 있는 페이지에서만 라이브러리를 불러옴)
+      const blocks = Array.from(document.querySelectorAll('pre > code.language-mermaid')) as HTMLElement[];
+      if (blocks.length) (async () => {
+        const holders = blocks.map((code) => {
+          const div = document.createElement('div');
+          div.className = 'diagram';
+          div.dataset.src = code.textContent ?? '';
+          code.parentElement!.replaceWith(div);
+          return div;
+        });
+        const url = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs';
+        const mermaid = (await import(/* @vite-ignore */ url)).default;
+        const draw = async () => {
+          const dark = document.documentElement.dataset.theme === 'dark';
+          mermaid.initialize({
+            startOnLoad: false,
+            theme: dark ? 'dark' : 'neutral',
+            fontFamily: 'Pretendard Variable, Pretendard, sans-serif',
+            securityLevel: 'strict',
+          });
+          for (const [i, el] of holders.entries()) {
+            try {
+              const { svg } = await mermaid.render(`mmd-${i}-${Date.now()}`, el.dataset.src ?? '');
+              el.innerHTML = svg;
+            } catch {
+              el.textContent = el.dataset.src ?? '';
+            }
+          }
+        };
+        await draw();
+        window.addEventListener('themechange', draw);
+      })();
+    </script>
+  </body>
+</html>
