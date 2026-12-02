@@ -1,5 +1,5 @@
 ---
-import { u } from "../../site";
+import { u, SITE } from "../../site";
 import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 
@@ -24,9 +24,33 @@ const { post, newer, older, related } = Astro.props;
 const d = post.data;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
+
+// 검색 결과에 글로 인식되도록 붙이는 구조화 데이터
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: d.title,
+  description: d.description,
+  datePublished: d.date.toISOString(),
+  dateModified: d.date.toISOString(),
+  inLanguage: 'ko-KR',
+  keywords: d.tags.join(', '),
+  articleSection: d.category,
+  url,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+  author: { '@type': 'Person', name: SITE.name, url: SITE.github },
+};
 ---
 
-<Base title={d.title} description={d.description}>
+<Base
+  title={d.title}
+  description={d.description}
+  type="article"
+  published={d.date}
+  keywords={d.tags}
+  jsonLd={jsonLd}
+>
   <article class="wrap narrow">
     <header class="head">
       <a class="back" href={u("/blog/")}>← 블로그</a>

@@ -5,9 +5,18 @@ import { SITE, u } from '../site';
 interface Props {
   title?: string;
   description?: string;
+  /** 'article' 이면 글 페이지용 og 태그를 붙인다 */
+  type?: 'website' | 'article';
+  /** 글 작성일 (article 일 때) */
+  published?: Date;
+  /** 검색 키워드 (글의 태그) */
+  keywords?: string[];
+  /** 구조화 데이터(JSON-LD). 검색 결과에 글 정보로 쓰인다 */
+  jsonLd?: Record<string, unknown>;
 }
-const { title, description = SITE.description } = Astro.props;
+const { title, description = SITE.description, type = 'website', published, keywords = [], jsonLd } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — ${SITE.role}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const path = Astro.url.pathname;
 const isActive = (prefix: string) => (path.startsWith(u(prefix)) ? 'page' : undefined);
 ---
@@ -19,8 +28,24 @@ const isActive = (prefix: string) => (path.startsWith(u(prefix)) ? 'page' : unde
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
+    <link rel="canonical" href={canonical} />
+    {SITE.googleVerification && <meta name="google-site-verification" content={SITE.googleVerification} />}
+    <link rel="sitemap" type="application/xml" href={u("/sitemap.xml")} />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={`${SITE.name} — ${SITE.role}`} />
+    <meta property="og:locale" content="ko_KR" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
+    {type === 'article' && published && (
+      <meta property="article:published_time" content={published.toISOString()} />
+    )}
+    {type === 'article' && keywords.map((k) => <meta property="article:tag" content={k} />)}
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
     <link rel="icon" type="image/svg+xml" href={u("/favicon.svg")} />
     <link
       rel="stylesheet"
