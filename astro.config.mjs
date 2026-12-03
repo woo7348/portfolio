@@ -8,10 +8,6 @@ export default defineConfig({
   site: 'https://woo7348.github.io',
   base: '/portfolio',
   trailingSlash: 'always',
-  // 옮긴 글의 옛 주소를 새 주소로 넘긴다
-  redirects: {
-    '/blog/llm-tool-output-secret-redaction/': '/portfolio/blog/llm-tool-output-secret-redaction/',
-  },
   markdown: {
     // "7~14초" 같은 범위 표기가 취소선이 되지 않도록 ~~두 개~~ 일 때만 취소선
     gfm: false,
