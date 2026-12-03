@@ -96,7 +96,12 @@ const skills = [
           해 왔습니다. "AI가 이상하다"는 보고를 받으면 모델 · 프롬프트 · 데이터 연동 · 서버 상태 중 어느 층의
           문제인지부터 나눕니다.
         </p>
-        <p class="muted">경력 · 학력 상세는 이력서로 따로 드립니다.</p>
+        <ul class="facts">
+          <li><b>경력</b>2년차 · 현 직장 재직 1년</li>
+          <li><b>팀</b>15명 내외 개발 조직</li>
+          <li><b>담당</b>AI(LLM 에이전트 연동) · 백엔드 · 데이터 엔지니어링</li>
+        </ul>
+        <p class="muted">학력 등 상세는 이력서로 따로 드립니다.</p>
       </div>
       <div class="skills">
         {skills.map((s) => (
@@ -179,6 +184,9 @@ const skills = [
 
   .about { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; align-items: start; }
   .about h2 { font-size: 30px; margin-top: 6px; }
+  .facts { list-style: none; padding: 0; margin: 16px 0 12px; display: grid; gap: 6px; }
+  .facts li { display: flex; gap: 12px; }
+  .facts b { min-width: 40px; color: var(--accent); font-weight: 700; }
   .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .skill { padding: 16px 18px; }
   .skill h3 { font-size: 16px; margin-bottom: 10px; }

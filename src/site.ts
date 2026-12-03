@@ -4,7 +4,7 @@ export const SITE = {
   role: 'AI 솔루션 · AX 엔지니어',
   description:
     'LLM 에이전트를 실제 운영 현장에 심고, 실데이터로 원인을 좁혀 안정화하는 백엔드 엔지니어 강민우의 포트폴리오와 기술 블로그.',
-  email: '', // 공개 메일을 쓰려면 여기에 넣는다 (비우면 메일 버튼이 숨겨짐)
+  email: 'mynooo7688@gmail.com', // 공개 메일을 쓰려면 여기에 넣는다 (비우면 메일 버튼이 숨겨짐)
   github: 'https://github.com/woo7348',
   // Google Search Console "HTML 태그" 인증값(content 부분만). 비우면 태그를 넣지 않는다.
   googleVerification: '',
