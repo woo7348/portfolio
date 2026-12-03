@@ -14,7 +14,7 @@ const numbers = [
   { value: '7~14초 → 2~5초', label: 'LLM 에이전트 조사 단계 응답', note: '모델·장비 교체 없이' },
   { value: '10/10 · 4/4', label: 'AI 조치 실장비 검증 · 잘못된 요청 차단' },
   { value: '0 → 483건', label: '늘 비어 있던 AI 데이터 조회 복구' },
-  { value: '106곳 · 누락 0', label: '운영망 사이트 7일치 무중단 수집' },
+  { value: '111곳 · 누락 0', label: '운영망 사이트 7일치 · 장비 9,200대 수집' },
 ];
 
 const skills = [
@@ -31,7 +31,7 @@ const skills = [
   <section class="hero">
     <div class="wrap">
       <p class="eyebrow">{SITE.role}</p>
-      <h1>운영자가 하던 일을<br />AI가 <em>사고 없이</em> 하도록 만듭니다.</h1>
+      <h1>운영자가 하던 일을<br />AI가 <em>안전하게</em> 하도록 만듭니다.</h1>
       <p class="lead">
         네트워크 관리 시스템에 LLM 에이전트를 붙여, 알람 분석부터 조치 제안 · 승인 · 실장비 반영까지 이어지는
         흐름을 만들었습니다. 서로 다른 현장 6곳 넘게 같은 시스템을 심고, 실데이터로 원인을 좁혀 안정화했습니다.
@@ -39,6 +39,7 @@ const skills = [
       <div class="cta">
         <a class="btn primary" href="#work">대표 사례 보기</a>
         <a class="btn" href={u("/blog/")}>기술 블로그</a>
+        <a class="btn" href="https://github.com/woo7348/llm-agent-guardrails">공개 코드</a>
       </div>
       <ul class="numbers">
         {numbers.map((n) => (
