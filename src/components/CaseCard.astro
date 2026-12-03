@@ -46,7 +46,8 @@ const d = item.data;
   .pdcr div { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; }
   .pdcr dt { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
   .pdcr dd { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
-  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding-top: 4px; }
+  .foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; padding-top: 4px; }
+  .foot .chips { flex: 1; min-width: 0; }
   .more { font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
   @media (max-width: 720px) { .pdcr { grid-template-columns: 1fr; } }
 </style>

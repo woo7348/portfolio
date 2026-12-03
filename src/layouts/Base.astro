@@ -46,6 +46,14 @@ const isActive = (prefix: string) => (path.startsWith(u(prefix)) ? 'page' : unde
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+    {SITE.goatcounter && (
+      <script
+        is:inline
+        async
+        data-goatcounter={`https://${SITE.goatcounter}.goatcounter.com/count`}
+        src="https://gc.zgo.at/count.js"
+      ></script>
+    )}
     <link rel="icon" type="image/svg+xml" href={u("/favicon.svg")} />
     <link
       rel="stylesheet"
@@ -70,7 +78,7 @@ const isActive = (prefix: string) => (path.startsWith(u(prefix)) ? 'page' : unde
           <a href={u("/blog/")} aria-current={isActive('/blog')}>블로그</a>
           <a href={u("/#about")}>소개</a>
           <a href={u("/#contact")} class="hide-sm">연락</a>
-          <button class="theme-btn" id="theme-btn" type="button" aria-label="밝기 모드 바꾸기">◐</button>
+          <button class="theme-btn" id="theme-btn" type="button" aria-label="밝기 모드 바꾸기" title="밝기 모드 바꾸기">◐</button>
         </nav>
       </div>
     </header>
