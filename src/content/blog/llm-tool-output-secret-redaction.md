@@ -88,29 +88,34 @@ flowchart LR
 
 차단 목록을 정확한 키 이름으로 관리하면 벤더·모델·버전마다 이름이 달라질 때 뚫립니다(`wpa_psk`, `psk`, `passphrase`, `pre_shared_key` …). 두 가지를 함께 씁니다.
 
-- **경로 범주:** `security`, `auth`, `credential` 같은 하위 구조 아래의 문자열 값은 기본적으로 가린다. 분석에 필요한 필드(`akm` 같은 인증 방식 이름)만 예외로 허용한다
-- **키 패턴:** `pass`, `secret`, `psk`, `token`, `community`, `private_key`를 포함하는 키를 대소문자 무시로 잡는다
+- **경로 범주:** 이름에 `security`, `auth`, `credential`, `radius`가 들어간 하위 구조 아래의 값은 기본적으로 가린다. 분석에 필요한 필드(`akm` 같은 인증 방식 이름)만 예외로 허용한다
+- **키 패턴:** `pass`, `secret`, `psk`, `token`, `communit`, `private_key` 등을 포함하는 키를 대소문자 무시로 잡는다
+- **값의 모양은 따지지 않는다:** 비밀 키나 범주 아래라면 문자열뿐 아니라 숫자(`pin: 1234`)와 리스트(`keys: ["a", "b"]`)도 가린다. 참/거짓은 비밀이 아니므로 남긴다
 
 ```python
-SECRET_KEY_RE = re.compile(r"(pass|secret|psk|token|community|private_?key)", re.I)
-SECRET_SCOPES = {"security", "auth", "credential", "radius"}
+SECRET_KEY_RE = re.compile(r"(pass|secret|psk|pre_?shared|token|communit|private_?key|api_?key|pin$)", re.I)
+SECRET_SCOPE_RE = re.compile(r"(security|auth|credential|radius)", re.I)
 ALLOWED_IN_SCOPE = {"akm", "auth_type", "cipher"}  # 분석에 필요한 비밀 아닌 값
 
 def redact(node, in_scope=False):
     if isinstance(node, dict):
-        return {
-            k: "[REDACTED]" if _is_secret(k, v, in_scope) else redact(v, in_scope or k.lower() in SECRET_SCOPES)
-            for k, v in node.items()
-        }
+        out = {}
+        for k, v in node.items():
+            name = k.lower()
+            if name in ALLOWED_IN_SCOPE:
+                out[k] = v
+                continue
+            secret = in_scope or bool(SECRET_SCOPE_RE.search(name) or SECRET_KEY_RE.search(name))
+            out[k] = redact(v, secret)  # 비밀 표시는 리스트·하위 구조까지 따라 내려간다
+        return out
     if isinstance(node, list):
         return [redact(v, in_scope) for v in node]
+    if in_scope and isinstance(node, (str, int, float)) and not isinstance(node, bool):
+        return "[REDACTED]"
     return node
-
-def _is_secret(key, value, in_scope):
-    if not isinstance(value, str) or key.lower() in ALLOWED_IN_SCOPE:
-        return False
-    return bool(SECRET_KEY_RE.search(key)) or in_scope
 ```
+
+처음 공개한 버전은 "문자열 값"만 가렸습니다. 그래서 `community: ["public", "private"]` 같은 리스트와 `pin: 1234` 같은 숫자가 그대로 통과했습니다. 범주 이름도 정확히 일치할 때만 잡아서 `security_extra` 같은 변형을 놓쳤습니다. 카나리 시험에 리스트·숫자·변형 이름을 심자 세 구멍이 모두 드러났고, 위처럼 "비밀 표시를 값까지 따라 내려보내는" 구조로 고쳤습니다. 아래 설계 4가 왜 필요한지 보여 준 사례입니다.
 
 값을 지울 때 키는 남기고 `[REDACTED]`로 바꿉니다. 키까지 지우면 LLM이 "보안 설정이 없다"고 잘못 추론할 수 있습니다. "설정은 있으나 값은 가려짐"이 정확한 정보입니다.
 
