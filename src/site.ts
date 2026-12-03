@@ -9,7 +9,7 @@ export const SITE = {
   // Google Search Console "HTML 태그" 인증값(content 부분만). 비우면 태그를 넣지 않는다.
   googleVerification: '',
   // GoatCounter 코드 이름(https://<코드>.goatcounter.com). 비우면 방문 통계 스크립트를 넣지 않는다.
-  goatcounter: '',
+  goatcounter: 'woo7348',
 };
 
 /** 사이트 내부 경로에 배포 경로(base, 예: /portfolio)를 붙인다. u('/blog/') → '/portfolio/blog/' */
